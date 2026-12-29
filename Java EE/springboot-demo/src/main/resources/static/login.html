@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>登录页面</title>
+</head>
+
+<body>
+  <h1>用户登录</h1>
+  用户名：<input name="userName" type="text" id="userName"><br>
+  密码：<input name="password" type="password" id="password"><br>
+  <input type="button" value="登录" onclick="login()">
+  
+  <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+  <script>
+    function login() {
+      // 对象要使用大括号括起来
+      $.ajax({
+        type:"post",//请求类型
+        url:"/user/login",//请求路径
+        data:{//请求参数
+          //ID前面加#，.val()拿到值
+          userName:$("#userName").val(),//取input框里的值
+          password:$("#password").val()
+        },
+        //HTTP请求成功了，不关心给的响应是啥，调用回调函数，接收后端参数
+        success:function(result){//这个result名字随便定义
+          if(result){//后端返回的result是String，那就是String，后端返回的是JSON，那就是对象，就可以用.来使用了
+            //后端返回true，说明密码正确，跳转到指定页面
+            location.href="index.html";
+            //location.assign("index.html");//这行代码也可以完成页面跳转，了解即可
+          }else{
+            //密码错误
+            alert("密码错误，请确认");
+          }
+        }
+      });
+    }
+
+  </script>
+</body>
+
+</html>
