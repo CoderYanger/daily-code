@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言板</title>
+    <style>
+        .container {
+            width: 350px;
+            height: 300px;
+            margin: 0 auto;
+            /* border: 1px black solid; */
+            text-align: center;
+        }
+
+        .grey {
+            color: grey;
+        }
+
+        .container .row {
+            width: 350px;
+            height: 40px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container .row input {
+            width: 260px;
+            height: 30px;
+        }
+
+        #submit {
+            width: 350px;
+            height: 40px;
+            background-color: orange;
+            color: white;
+            border: none;
+            margin: 10px;
+            border-radius: 5px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>留言板</h1>
+        <p class="grey">输入后点击提交, 会将信息显示下方空白处</p>
+        <div class="row">
+            <span>谁:</span> <input type="text" name="" id="from">
+        </div>
+        <div class="row">
+            <span>对谁:</span> <input type="text" name="" id="to">
+        </div>
+        <div class="row">
+            <span>说什么:</span> <input type="text" name="" id="say">
+        </div>
+        <input type="button" value="提交" id="submit" onclick="submit()">
+        <!-- <div>A 对 B 说: hello</div> -->
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script>
+        load();//封装
+        function load(){
+            $.ajax({
+                type:"get",
+                url:"/message/getList",
+                success:function(messages){
+                    if(messages!=null&&messages.length>0){
+                        var finalHtml="";
+                        //类似Java的for(MessageInfo messageInfo:messageInfoList)
+                        for(var m of messages){
+                            //给每一个元素都拼接上这样一行HTML代码
+                            var item="<div>"+m.from+"对"+m.to+"说:"+m.message+"</div>";
+                            //拼成一个大的HTML代码放在下面，字符串代码直接加就行
+                            finalHtml+=item;
+                        }
+                        //放进去
+                        $(".container").append(finalHtml);
+                    }
+                }
+            });
+        }
+        function submit(){
+            //1. 获取留言的内容
+            var from = $('#from').val();
+            var to = $('#to').val();
+            var say = $('#say').val();
+            if (from== '' || to == '' || say == '') {
+                return;
+            }
+            var data={
+                from:from,
+                to:to,
+                message:say
+            };
+
+            $.ajax({
+                type:"post",
+                url:"/message/publish",
+                contentType:"application/json",
+                data:JSON.stringify(data),//把对象转成JSON
+                success:function (result){
+                    //如果后端发送的值是JSON，那么前端是可以直接当作对象来用的
+                    // //打印日志观察两者类型的差异
+                    // console.log(result);
+                    // console.log(result.ok);
+                    var jsonObj=JSON.parse(result);//JSON转对象
+                    if(jsonObj.ok==1){
+                        //成功
+                        //2. 构造节点
+                        var divE = "<div>"+from +"对" + to + "说:" + say+"</div>";
+                        //3. 把节点添加到页面上
+                        $(".container").append(divE);//追加在后面
+
+                        //4. 清空输入框的值
+                        $('#from').val("");
+                        $('#to').val("");
+                        $('#say').val("");
+                    }else{
+                        //失败
+                        alert("留言发布失败");
+                    }
+                }
+            });
+        }
+        
+    </script>
+</body>
+
+</html>
