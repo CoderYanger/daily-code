@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<!--    复习：form是个表单域，用于提交数据-->
+     <form action="calc/sum" method="post">
+<!--         calc/sum ：提交的URL，post：提交方式-->
+        <h1>计算器</h1>
+<!--         参数：key对应input的name值-->
+        数字1：<input name="num1" type="text"><br>
+        数字2：<input name="num2" type="text"><br>
+        <input type="submit" value=" 点击相加 ">
+<!--        提交按钮会把自己所在的表单域内的内容进行提交-->
+    </form>
+</body>
+
+</html>
